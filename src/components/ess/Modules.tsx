@@ -517,7 +517,7 @@ function CompanyPolicies() {
         from: (table: string) => {
           select: (cols: string) => {
             eq: (col: string, val: string) => {
-              eq: (col2: string, val2: string) => {
+              ilike: (col2: string, val2: string) => {
                 order: (col3: string, opts: { ascending: boolean }) => Promise<{ data: unknown[] | null; error: { message: string } | null }>;
               };
             };
@@ -528,7 +528,7 @@ function CompanyPolicies() {
         .from("client_hr_policies")
         .select("*")
         .eq("client_id", clientId!)
-        .eq("status", "published")
+        .ilike("status", "published")
         .order("policy_code", { ascending: true });
       if (error) throw new Error(error.message);
       return (data ?? []) as PublishedHrPolicy[];
