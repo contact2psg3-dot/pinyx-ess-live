@@ -936,4 +936,103 @@ export function DocumentsModule() {
 
 export function ExpensesModule({ travel = false }: { travel?: boolean }) {
   const [open, setOpen] = useState(false);
-  if (travel) return <Shell title="Travel"><div className="flex flex-wrap items
+  if (travel) return <Shell title="Travel"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Travel expense claims</p><p className="mt-1 text-sm text-muted-foreground">{isStagedWorkflow() ? "Your manager can forward claims to an authorised Accounts or HR approver for a final decision." : "Track your manager’s decision here. Contact HR or Accounts for payment status."}</p></div><Button onClick={() => setOpen(true)}><Plus />New travel claim</Button></div><Card title="Travel claim history"><Requests kind="Travel" /></Card><RequestDialog kind="Travel" open={open} onClose={() => setOpen(false)} /></Shell>;
+  return <Shell title="Expenses"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Reimbursement claims</p><Button onClick={() => setOpen(true)}><Plus />New claim</Button></div><Tabs defaultValue="claims"><TabsList><TabsTrigger value="claims">My claims</TabsTrigger><TabsTrigger value="receipts">Receipts</TabsTrigger></TabsList><TabsContent value="claims"><Card title="Claim history"><Requests kind="Expense claim" /></Card></TabsContent><TabsContent value="receipts"><Card>{isStagedWorkflow() ? <Requests kind="Expense claim" /> : <Availability title="Receipt attachments" detail="Payroll accepts claim details and amounts; receipt uploads are not available in ESS yet." />}</Card></TabsContent></Tabs><RequestDialog kind="Expense claim" open={open} onClose={() => setOpen(false)} /></Shell>;
+}
+
+function PayrollLoans() {
+  const loans = usePayrollLoans();
+  if (loans.isPending) return <LoadingState label="Loading loans and advances…" />;
+  if (loans.error) return <ErrorState error={loans.error} />;
+  return <Card title="Recorded loans and advances">{!loans.data?.length ? <Empty>No loans or advances recorded in Payroll.</Empty> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{["Type", "Amount", "Instalment", "Recovered", "Status"].map((label) => <th className="border-b p-3 text-xs" key={label}>{label}</th>)}</tr></thead><tbody>{loans.data.map((loan) => <tr key={loan.id} className="border-b last:border-0">{[loan.kind, inr(loan.amount), inr(loan.emi), inr(loan.recovered)].map((value, index) => <td key={index} className="whitespace-nowrap p-3">{value}</td>)}<td className="p-3"><Status>{loan.status}</Status></td></tr>)}</tbody></table></div>}<p className="mt-3 text-xs text-muted-foreground">New advance requests are not available in ESS yet.</p></Card>;
+}
+
+export function TeamModule({ approval = false }: { approval?: boolean }) {
+  const { employeeLogin } = useEssAuth();
+  const team = usePayrollTeam();
+  const requests = useTeamRequests(!approval);
+  const [day, setDay] = useState(() => new Date().toLocaleDateString("sv-SE"));
+  const members = team.data ?? [];
+  const leave = requests.data ? approvedTeamLeave(requests.data.requests, day) : null;
+  const staged = isStagedWorkflow();
+  const workflow = useWorkflowRequests(!approval);
+  const assignedIds = members.map((member) => member.employee_id);
+  const canDecideLegacy = (row: EssRequest) => canDecideAssignedRequest(row, employeeLogin?.employee_id, assignedIds);
+  const legacyPending = requests.data?.requests.filter(canDecideLegacy).length;
+  const pending = staged ? workflow.data?.filter((row) => !row.is_own && (Boolean(workflowDecisionFor(row)) || canDecideLegacy(row))).length : legacyPending;
+  const ready = team.data && !team.error;
+  const workflowApprovals = approval && staged;
+  return <Shell title={approval ? "Approval centre" : "My team"}>
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      {approval ? <p className="text-sm text-muted-foreground">{workflowApprovals ? "Payroll shows only the requests you are authorised to review." : "Attendance, leave, overtime and expense requests from your assigned team. Tax and HR-only requests stay with authorised HR/admin."}</p> : <label className="space-y-1 text-sm">Leave overview date<input type="date" required className={fieldClass} value={day} onChange={(event) => { if (event.target.value) setDay(event.target.value); }} /></label>}
+      <Button asChild variant="outline"><Link to={approval ? "/my-team" : "/approvals"}><ClipboardCheck />{approval ? "My team" : "Open approvals"}</Link></Button>
+    </div>
+    {!workflowApprovals && team.isPending && <LoadingState label="Loading assigned team…" />}{!workflowApprovals && team.error && <ErrorState error={team.error} />}
+    {(ready || workflowApprovals) && (approval ? <Card title="Assigned approvals"><Requests manager /></Card> : <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">{[["Team members", members.length], ["Approved leave on selected date", leave?.today ?? "—"], ["Pending approvals", pending ?? "—"]].map(([label, value]) => <Card key={label}><p className="text-xs text-muted-foreground">{label}</p><p className="mt-2 text-2xl font-semibold">{value}</p></Card>)}</div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Card title="Assigned reporting team">{members.length ? <div className="divide-y">{members.map((member) => <div key={member.employee_id} className="flex items-center gap-3 py-3"><Users className="size-5 shrink-0 text-primary" /><div className="min-w-0"><p className="break-words text-sm font-semibold">{member.name}</p><p className="text-xs text-muted-foreground">{member.emp_code}</p></div></div>)}</div> : <Empty>No reporting team members are assigned in Payroll.</Empty>}</Card>
+        <Card title="Upcoming team leave">{requests.error ? <p role="alert" className="text-sm text-destructive">Team leave could not load.</p> : requests.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading team leave…</p> : leave?.upcoming.length ? <ul className="divide-y">{leave.upcoming.map((entry) => <li key={entry.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span className="font-medium">{members.find((member) => member.employee_id === entry.employeeId)?.name ?? "Team member"}</span><span className="text-muted-foreground">{formatDate(entry.from)}{entry.from !== entry.to && ` – ${formatDate(entry.to)}`}</span></li>)}</ul> : <Empty>No approved leave starts after the selected date.</Empty>}</Card>
+      </div>
+      <Card><Availability title="Team attendance" detail="Payroll does not currently share team-wide present, absent or late totals with ESS managers." /></Card>
+    </>)}
+  </Shell>;
+}
+
+export function DirectoryModule() {
+  const team = usePayrollTeam();
+  const [query, setQuery] = useState("");
+  const people = (team.data ?? []).filter((member) => `${member.name} ${member.emp_code}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
+  return <Shell title="Employee directory"><div className="max-w-lg"><input type="search" aria-label="Search employees" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name or employee code" className={fieldClass} /></div>{team.isPending && <LoadingState />}{team.error && <ErrorState error={team.error} />}
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{people.map((member) => <Card key={member.employee_id}><div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-md bg-secondary text-xs font-semibold text-primary">{member.name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase()}</span><div className="min-w-0"><h2 className="break-words text-sm font-semibold">{member.name}</h2><p className="text-xs text-muted-foreground">{member.emp_code}</p></div></div></Card>)}</div>
+    {team.data && !team.error && !people.length && <Empty>{query.trim() ? "No reporting team members match your search." : "No reporting team members are assigned in Payroll."}</Empty>}<p className="text-xs text-muted-foreground">Only your Payroll-assigned reporting team is visible.</p>
+  </Shell>;
+}
+
+const notificationCategories = [
+  { label: "All", kinds: [] }, { label: "Attendance", kinds: ["regularise", "overtime"] }, { label: "Leave", kinds: ["leave"] }, { label: "Payroll", kinds: ["it_declaration"] }, { label: "Expenses", kinds: ["reimbursement", "travel"] }, { label: "Decisions", kinds: [] }, { label: "HR helpdesk", kinds: [] },
+];
+
+export function NotificationsModule() {
+  const requests = useOwnRequestHistory();
+  const [category, setCategory] = useState("All");
+  const kinds = notificationCategories.find((item) => item.label === category)?.kinds ?? [];
+  const activity = (requests.data ?? []).map((request) => ({ request, ...requestActivity(request) }))
+    .filter(({ request, event }) => category === "All" || (category === "Decisions" ? event === "Decided" : kinds.includes(request.kind)))
+    .sort((a, b) => Date.parse(b.sortDate) - Date.parse(a.sortDate)).slice(0, 20);
+  return <Shell title="Notifications"><div className="flex flex-wrap gap-2" aria-label="Notification categories">{notificationCategories.map(({ label }) => <Button key={label} size="sm" variant={label === category ? "default" : "outline"} aria-pressed={label === category} onClick={() => setCategory(label)}>{label}</Button>)}</div>
+    <Card title="Request activity">{category === "HR helpdesk" ? <Availability title="HR helpdesk activity" detail="HR ticket notifications are not connected to Payroll ESS." /> : <>
+      {requests.isPending && <p role="status" className="py-5 text-sm text-muted-foreground">Loading request activity…</p>}
+      {requests.error && <p role="alert" className="text-sm text-destructive">{requests.error.message}</p>}
+      {!requests.isPending && !requests.error && !activity.length && <Empty>No request activity in this category.</Empty>}
+      <div className="divide-y">{activity.map(({ request, event, date }) => <Link to="/requests" key={request.id} className="flex items-center gap-4 py-4"><FileText className="size-4 shrink-0 text-primary" /><div className="min-w-0 flex-1"><p className="text-sm">{formatRequestType(request.kind, request.payload)} · {requestStatus(request)}</p>{date && <p className="mt-1 text-xs text-muted-foreground">{event} {formatDate(date)}</p>}</div><ArrowRight className="size-4 shrink-0" /></Link>)}</div>
+    </>}</Card><p className="text-xs text-muted-foreground">Push, SMS and email delivery are not connected.</p>
+  </Shell>;
+}
+
+export function UpdatesModule() {
+  return <ModuleSections title="Company updates" sections={[["Announcements", "Company announcements are not available in Payroll ESS yet."], ["Events", "Company events are not available in Payroll ESS yet."], ["Celebrations", "Birthdays and anniversaries are not shared through Payroll ESS yet."], ["Recognition", "Employee recognition is not available in Payroll ESS yet."], ["Feedback", "Company feedback is not available in Payroll ESS yet."]]} />;
+}
+
+export function LifecycleModule() {
+  return <Shell title="Onboarding & exit"><p className="text-sm text-muted-foreground">Live HR-managed joining, document verification and exit-clearance records from Payroll.</p><div className="grid gap-3 sm:grid-cols-2"><Button asChild variant="outline" className="h-auto justify-between py-3"><Link to="/onboarding"><span>Onboarding<span className="block text-xs font-normal text-muted-foreground">Live HR checklist</span></span><ArrowRight /></Link></Button><Button asChild variant="outline" className="h-auto justify-between py-3"><Link to="/exit"><span>Resignation and exit<span className="block text-xs font-normal text-muted-foreground">Live HR clearance</span></span><ArrowRight /></Link></Button></div></Shell>;
+}
+
+function TaxContent() {
+  const [open, setOpen] = useState(false);
+  return <div className="space-y-4"><Card title="Issued Form 16 documents"><TaxDocuments /></Card><Card title="Investment declarations"><Button onClick={() => setOpen(true)}>Submit declaration</Button><p className="mt-3 text-xs text-muted-foreground">Proof uploads are not available in ESS yet.</p></Card><Card title="Declaration history"><Requests kind="Tax declaration" /></Card><RequestDialog kind="Tax declaration" open={open} onClose={() => setOpen(false)} /></div>;
+}
+
+export function TaxModule() { return <Shell title="Tax & investments"><TaxContent /></Shell>; }
+
+export function MoreModule() {
+  const team = usePayrollTeam();
+  const account = useEmployee();
+  const workflow = useWorkflowRequests();
+  return <Shell title="More">{visibleGroups(Boolean(account.data?.employee.is_approver || team.data?.length || workflow.data?.some(workflowDecisionFor))).slice(1).map((group) => <section key={group.label}><h2 className="mb-3 text-sm font-semibold">{group.label}</h2><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{group.items.map((item) => <Link key={item.to} to={item.to} className="flex min-h-18 items-center gap-3 rounded-lg border bg-card p-4 hover:border-primary/40"><span className="grid size-9 shrink-0 place-items-center rounded-md bg-secondary text-primary"><item.icon className="size-4" /></span><span className="min-w-0 flex-1 text-sm font-medium">{item.label}{"upcoming" in item && <span className="mt-0.5 block text-xs font-normal text-muted-foreground">Coming soon</span>}</span><ArrowRight className="size-4 shrink-0 text-muted-foreground" /></Link>)}</div></section>)}</Shell>;
+}
+
+export function SettingsModule() {
+  const account = useEmployee();
+  return <Shell title="Settings"><Card title="Live account"><dl className="space-y-4 text-sm">{[["Employee", account.data?.employee.name], ["Employee code", account.data?.employee.emp_code], ["Company", account.data?.company?.name]].map(([label, value]) => <div key={label} className="flex justify-between gap-4"><dt className="text-muted-foreground">{label}</dt><dd className="break-all text-right">{account.isLoading ? "Loading…" : value ?? "—"}</dd></div>)}</dl>{account.error && <div className="mt-4 space-y-3"><p role="alert" className="text-sm text-destructive">{account.error.message}</p><Button variant="outline" onClick={() => void account.refetch()} disabled={account.isFetching}>{account.isFetching ? "Trying again…" : "Try again"}</Button></div>}</Card><Card title="Account & security"><p className="text-sm text-muted-foreground">Employee credentials and access permissions are managed in Pinyx Payroll. Contact your employer for password or permission changes.</p></Card><div className="max-w-xs"><InstallControl /></div></Shell>;
+}
