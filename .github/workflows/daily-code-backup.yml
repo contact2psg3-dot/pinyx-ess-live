@@ -1,0 +1,22 @@
+name: Daily Code Backup
+on:
+  schedule:
+    - cron: '0 19 * * *' # 12:30 AM IST daily
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create dated ZIP snapshot
+        run: |
+          DATE=$(TZ='Asia/Kolkata' date +'%Y-%m-%d')
+          git archive --format=zip --output="backup-${DATE}.zip" HEAD
+      - name: Save to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: daily-backup-${{ github.run_number }}
+          name: "Daily Backup (${{ github.run_id }})"
+          files: backup-*.zip

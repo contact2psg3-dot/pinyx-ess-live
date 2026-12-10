@@ -1,0 +1,3 @@
+REVOKE EXECUTE ON FUNCTION public.create_ess_profile(),public.change_ess_access(uuid,uuid[],text,text,boolean,uuid,text),public.update_ess_employee(uuid,uuid,text,text,text,text,uuid,boolean,public.ess_role),public.complete_ess_password_change(),public.create_ess_workspace(text,text),public.submit_ess_request(uuid,text,jsonb),public.decide_ess_request(uuid,text,text),public.acquire_summary_lease(uuid,date,integer),public.ess_has_role(uuid,public.ess_role[]),public.ess_member(uuid),public.ess_feature(uuid,text) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.create_ess_profile(),public.complete_ess_password_change(),public.acquire_summary_lease(uuid,date,integer) FROM authenticated;
+GRANT EXECUTE ON FUNCTION public.acquire_summary_lease(uuid,date,integer) TO service_role;

@@ -1,0 +1,2 @@
+DROP POLICY "workflow private documents upload" ON storage.objects;
+CREATE POLICY "workflow private documents upload" ON storage.objects FOR INSERT TO authenticated WITH CHECK(bucket_id='ess-request-documents' AND public.ess_document_access(name,true) AND (coalesce(metadata->>'mimetype','')='' OR (metadata->>'mimetype') IN ('application/pdf','image/jpeg','image/png','application/vnd.openxmlformats-officedocument.wordprocessingml.document')) AND (coalesce(metadata->>'size','')='' OR (metadata->>'size')::bigint BETWEEN 1 AND 10485760));

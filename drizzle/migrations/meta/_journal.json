@@ -1,0 +1,104 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794659262982,
+      "tag": "0000_secure_ess_accounts_access_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794659313536,
+      "tag": "0001_ess_workspace_and_atomic_request_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794659531103,
+      "tag": "0002_restrict_ess_function_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794833097964,
+      "tag": "0003_ess_login_ids_and_provisioning",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794891794277,
+      "tag": "0004_harden_owner_claim_org_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794980228634,
+      "tag": "0005_lock_membership_read_and_password_reset",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795062484696,
+      "tag": "0006_restrict_ess_login_provisioning_to_server",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795437824816,
+      "tag": "0007_staging_payroll_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795437907186,
+      "tag": "0008_staging_ess_approval_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795438109098,
+      "tag": "0009_staging_document_upload_policy_fix",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795438147680,
+      "tag": "0010_staging_document_upload_policy_presence_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795441355428,
+      "tag": "0011_staging_manager_first_document_approvals",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796042685699,
+      "tag": "0012_restrict_ess_v2_apply",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796043896038,
+      "tag": "0013_restrict_internal_lookup_functions",
+      "breakpoints": true
+    }
+  ]
+}

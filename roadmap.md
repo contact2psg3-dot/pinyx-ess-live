@@ -1,0 +1,66 @@
+# Roadmap
+- [x] Switch the employee client to the user-confirmed migrated main Payroll with separate saved sign-in storage.
+- [ ] Verify migrated Payroll employee sign-in and approvals end to end (blocked: needs a real migrated employee session).
+- [x] Add Vercel no-cache configuration for index.html and all routes for the user-confirmed additional Vercel hosting.
+- [x] Speed up every ESS module with shared caching, non-blocking request forms and efficient request-list rendering
+- [x] Speed up HR onboarding, documents, exit and approval screens without changing Payroll workflows or permissions
+- [x] Expense receipt and resignation/exit document uploads (manager then HR, 5 MB); tax proofs blocked: Payroll rejects it_declaration documents
+- [x] Team dashboard for managers and HR
+- [ ] Real employee test of document, leave and attendance approvals (needs real employee, manager and HR sign-ins)
+- [ ] Payroll: reject submits without reporting manager, 5 MB bucket limit, accept tax proofs (change in Pinyx Payroll project)
+- [x] Replace direct-to-HR document review with reporting-manager approval followed by authorised client HR final approval for all documents; no authoritative updates after manager review alone (Payroll 0079 plus staging migration 0011; verified end to end on the isolated test copy)
+- [x] Preserve the existing responsive ESS screens and visual design
+- [x] Replace separate ESS accounts with Payroll Company ID + Employee Code sign-in
+- [x] Require a Payroll employee_logins row and protect all employee screens
+- [x] Connect employee profile, final payslips, attendance, leave opening, requests and tax documents
+- [x] Add GPS/selfie mobile attendance through submit_mobile_attendance
+- [x] Connect assigned manager team reads and request decisions
+- [x] Remove demo records and mark unsupported modules Coming soon
+- [x] Test wrong credentials, Company ID prefill, protected routes, screen states and approval-only writes
+- [x] Match Payroll Company ID and Employee Code validation and explain temporary-password setup
+- [x] Test Payroll authentication connectivity with invalid credentials and no record writes
+- [x] Complete Payroll temporary-password change in ESS and enforce it on protected routes
+- [x] Refresh Home, Leave and Attendance every 30 seconds and on window focus
+- [x] Resolve company names only from Payroll-permitted data without exposing Company IDs as fallbacks
+- [x] Accept a Company ID without requiring the full login link and extract the ID if a link is pasted
+- [ ] Verify sign-in with a real employee code (employee must enter Payroll-issued credentials privately in the app)
+- [ ] Add a direct ESS button to Payroll’s employee-login area (change must be made in the Pinyx Payroll project)
+- [ ] Published offline/install check (blocked: no installed test device is available in this login check)
+- [x] Remove three helper lines from login page
+- [x] Replace offline worker with a one-time cleanup so installed apps stop opening blank
+- [x] Add /diagnose app-check page and a blank-screen rescue message
+- [ ] Confirm the installed Windows app opens after the cleanup (blocked: needs the user's device)
+- [x] Fix installed app stuck on Loading (sign-in check lock-up, self-repair loop, start-up progress in App check)
+- [x] Keep employees signed in across windows; only definite auth answers sign out; retry screen when Payroll is unreachable
+- [x] Remember last Company ID; never open sign-in with an empty Company ID
+- [x] Accept short Company ID (FP) in ESS
+- [ ] Short Company ID lookup in Payroll (blocked: resolve_company_code must be added in the Pinyx Payroll project)
+- [x] Password change stops with a clear message when Payroll blocks activation
+- [x] App check shows sign-in history, expiry time and open ESS windows
+- [x] Upgrade workspace navigation and supported modules using the reference screens
+- [x] Connect expense claims, overtime requests and read-only loans/advances to existing Payroll features
+- [ ] Activate helpdesk, company updates and other unavailable workflows (blocked: no verified Payroll employee workflow)
+- [ ] Verify enhanced workflows with a real Payroll employee session (not available in the preview sandbox)
+- [x] Add searchable FAQs, separate journey and holiday links, manager leave summaries, and notification category filters from the additional references
+- [ ] Enable company holiday calendars, team attendance totals, and editable People and Access (blocked: no verified employee-scoped Payroll feeds or workflows)
+- [x] Show live HR-managed onboarding, joining-document and offboarding checklists from Payroll
+- [x] Connect travel claims through Payroll's existing reimbursement workflow and keep manager approvals scoped in ESS to attendance, leave, overtime and expenses
+- [x] Retrieve Payroll’s staged request contract and verify live signed-out protections and endpoint origin handling
+- [x] Prepare the staged contract in ESS without switching production requests to it
+- [x] Require separate Payroll staging connections and session before enabling the preview workflow
+- [x] Add one-step pending onboarding/HR document upload with request submission, private file attachment and same-request retry
+- [x] Keep request-details private attachment retries on the same file path to prevent duplicate uploads
+- [x] Include every pending joining and onboarding checklist item in HR document upload choices
+- [ ] Activate live document uploads only after hosted staging sign-in, private file access and HR approval permissions pass (blocked: hosted staging verification is running with approved test-only secrets)
+- [x] Verify live signed-out protection and preview status consistency, HR submissions, document upload/download and manager-to-Accounts forwarding with intercepted browser responses (not hosted permissions)
+- [ ] Activate and verify the new workflow end to end in the Verified Payroll approval staging draft with its own test database, private document bucket, and fictional employee, manager, HR/Admin and Accounts sessions; production Payroll and ESS remain unchanged
+- [ ] Verify hosted staging authentication, request permissions, document access and approval routing before supplying ESS staging connection details
+- [x] Isolated staging in this draft: own test data, approval service, private 10MB document folder, fictional company STAGE (E001, M001, H001, A001, U001, X001)
+- [x] Hosted checks passed (46/46 service checks + browser): sign-in, leave retry/approval/attendance readback, HR document upload and HR-only access, onboarding and resignation effects, travel forward to Accounts then final approval, own/cross-company/wrong-revision/concurrent denials, AssignmentRequired, 401 and no CORS for other origins
+- [ ] Payroll's document upload rule refused every upload on this file service; staging relaxes the check only when type/size are not supplied (folder limits still apply) — Payroll should confirm before production
+- [ ] Staging lacks Payroll's legacy attendance table, so Home's recent-attendance panel errors in this draft only
+- [ ] Two test-only secrets are shared project-wide (awaiting user decision to keep or remove)
+- [ ] Document approval order conflict: saved rule says manager then HR, confirmed contract (used here) is HR only — needs user decision
+- [ ] Publish status changes only after hosted workflow and permission checks pass
+- [x] Use Payroll-confirmed claim statuses across ESS approvals, histories, Home, My Team and Notifications without altering stored records
+- [x] Sweep remaining ESS status paths: mobile attendance readback, Expenses/Receipts, Team approval counts and decision confirmation
