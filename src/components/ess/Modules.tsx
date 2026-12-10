@@ -40,28 +40,6 @@ import { isStagedWorkflow, isVersionedWorkflow, isTravelClaim, requestActivity, 
 
 type IssuedHrLetter = Tables<"hr_letters">;
 
-type PublishedHrPolicy = {
-  id: string;
-  client_id: string;
-  policy_code: string;
-  title: string;
-  version_no: string;
-  effective_date: string;
-  rendered_html: string;
-  repeat_header_every_page: boolean;
-  use_letterhead: boolean;
-  status: string;
-  published_at: string | null;
-};
-
-type PolicyAcknowledgement = {
-  id: string;
-  client_id: string;
-  policy_id: string;
-  employee_id: string;
-  acknowledged_at: string;
-};
-
 function cleanFilePart(value: string) {
   return value.trim().replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 80) || "Letter";
 }
@@ -376,6 +354,28 @@ function EmploymentLetters() {
     </>
   );
 }
+
+type PublishedHrPolicy = {
+  id: string;
+  client_id: string;
+  policy_code: string;
+  title: string;
+  version_no: string;
+  effective_date: string;
+  rendered_html: string;
+  repeat_header_every_page: boolean;
+  use_letterhead: boolean;
+  status: string;
+  published_at: string | null;
+};
+
+type PolicyAcknowledgement = {
+  id: string;
+  client_id: string;
+  policy_id: string;
+  employee_id: string;
+  acknowledged_at: string;
+};
 
 function policyHtmlToLines(html: string): string[] {
   return String(html ?? "")
@@ -931,7 +931,7 @@ function ModuleSections({ title, sections }: { title: string; sections: readonly
 }
 
 export function DocumentsModule() {
-  return <Shell title="My documents"><Tabs defaultValue="uploads"><TabsList className="h-auto flex-wrap justify-start"><TabsTrigger value="uploads">My uploads</TabsTrigger><TabsTrigger value="tax">Form 16</TabsTrigger><TabsTrigger value="payslips">Payslips</TabsTrigger><TabsTrigger value="employment">Employment documents</TabsTrigger><TabsTrigger value="policies">Company policies</TabsTrigger></TabsList><TabsContent value="uploads"><div className="space-y-6"><Card title="Upload pending documents">{isStagedWorkflow() ? <PendingDocumentUpload documentTypes={hrDocumentTypes} /> : <Availability title="Document uploads" detail="Employee document uploads will be enabled after Payroll's private document workflow passes staging verification." />}</Card>{isStagedWorkflow() && <Card title="Document request history"><Requests kind="hr_document" /></Card>}</div></TabsContent><TabsContent value="tax"><Card title="Issued Form 16 documents"><TaxDocuments /></Card></TabsContent><TabsContent value="payslips"><Card title="My payslips"><Button asChild><Link to="/payroll">Open payslips<ArrowRight /></Link></Button></Card></TabsContent><TabsContent value="employment"><Card title="Issued HR letters & certificates"><EmploymentLetters /></Card></TabsContent><TabsContent value="policies"><Card title="Published company HR policies"><CompanyPolicies /></Card></TabsContent></Shell>;
+  return <Shell title="My documents"><Tabs defaultValue="uploads"><TabsList className="h-auto flex-wrap justify-start"><TabsTrigger value="uploads">My uploads</TabsTrigger><TabsTrigger value="tax">Form 16</TabsTrigger><TabsTrigger value="payslips">Payslips</TabsTrigger><TabsTrigger value="employment">Employment documents</TabsTrigger><TabsTrigger value="policies">Company policies</TabsTrigger></TabsList><TabsContent value="uploads"><div className="space-y-6"><Card title="Upload pending documents">{isStagedWorkflow() ? <PendingDocumentUpload documentTypes={hrDocumentTypes} /> : <Availability title="Document uploads" detail="Employee document uploads will be enabled after Payroll's private document workflow passes staging verification." />}</Card>{isStagedWorkflow() && <Card title="Document request history"><Requests kind="hr_document" /></Card>}</div></TabsContent><TabsContent value="tax"><Card title="Issued Form 16 documents"><TaxDocuments /></Card></TabsContent><TabsContent value="payslips"><Card title="My payslips"><Button asChild><Link to="/payroll">Open payslips<ArrowRight /></Link></Button></Card></TabsContent><TabsContent value="employment"><Card title="Issued HR letters & certificates"><EmploymentLetters /></Card></TabsContent><TabsContent value="policies"><Card title="Published company HR policies"><CompanyPolicies /></Card></TabsContent></Tabs></Shell>;
 }
 
 export function ExpensesModule({ travel = false }: { travel?: boolean }) {
